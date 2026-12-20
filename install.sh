@@ -26,6 +26,7 @@ link "${repo}/bashrc" "${HOME}/.bashrc"
 link "${repo}/bashrc.d" "${HOME}/.bashrc.d"
 link "${repo}/bin/store-token" "${HOME}/.local/bin/store-token"
 link "${repo}/bin/gsync" "${HOME}/.local/bin/gsync"
+link "${repo}/bin/ovh-status" "${HOME}/.local/bin/ovh-status"
 
 # Secrets directory: owner only
 mkdir -p "${HOME}/.config/tokens"
