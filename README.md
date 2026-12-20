@@ -26,6 +26,7 @@ The shell setup of Stanislas Poisson (Debian on WSL2): a thin `~/.bashrc` that l
 | `bashrc.d/60-ai-tokens.sh` | `claude`, `ghp`, `ghz`: load tokens for one process only. |
 | `bashrc.d/70-token-expiry.sh` | `tokens` command and the warning shown when a secret expires soon. |
 | `bin/store-token` | Stores a secret in `~/.config/tokens/<NAME>.env` without showing it. |
+| `bin/ovh-status` | Lists the OVHcloud services with their expiry and renewal mode (read only, needs the OVH API token in `~/.config/tokens`). |
 | `bin/gsync` | Fetches and fast-forwards every Git repository under the roots of `~/.config/gsync.json` (local, not versioned), skips the `ignore` list, prints one line per repository. `-n` changes nothing, `--clean` also deletes the local branches whose remote is gone and already merged. |
 | `tokens/expiry.list.example` | Format of the expiry list (names and dates only). |
 | `scripts/check-secrets.sh` | Secret scanner, run by the pre-commit hook and by the CI. |
@@ -70,9 +71,10 @@ The git status is cached for 2 seconds to keep large repositories fast.
 | Command | What it does |
 | :--- | :--- |
 | `claude` | Starts Claude Code with the tokens of `~/.config/tokens/*.env` loaded into that process only (sub-shell and `exec`). |
-| `ghp ...` / `ghz ...` | Runs `gh` with the personal or the organization token, for one command. |
+| `ghp ...` / `ghz ...` / `gha ...` / `ghr ...` | Runs `gh` with the personal, Zairakai, archived-organisation or The-White-Rabbits token, for one command. |
 | `tokens` | Lists the secrets with the days left before expiry (red under 15 days, yellow under 31). |
 | `store-token NAME` | Stores a secret read silently into `~/.config/tokens/NAME.env`. |
+| `ovh-status` | OVHcloud services with the days left before expiry; a service renewed by hand and close to expiry is marked. |
 | `maj` | Updates Debian (apt) and the global npm tools. |
 | `mkcd`, `extract`, `psg`, `serve`, `myip` | Small helpers. |
 | `vps`, `vps-clear` | SSH to the host `vps` of `~/.ssh/config`, forget its known_hosts entry. |
@@ -98,6 +100,20 @@ Remove the links (`~/.bashrc`, `~/.bashrc.d`, `~/.local/bin/store-token`) and mo
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Security reports: [SECURITY.md](SECURITY.md).
+
+## Statistics
+
+<details>
+<summary>Show the statistics</summary>
+
+<p>
+  <img src="https://raw.githubusercontent.com/Stanislas-Poisson/Stanislas-Poisson/main/assets/projects/dotfiles.svg" width="420" alt="Statistics of dotfiles" />
+  <img src="https://raw.githubusercontent.com/Stanislas-Poisson/Stanislas-Poisson/main/assets/charts/projects/dotfiles/activity.svg" width="420" alt="Activity of dotfiles" />
+  <img src="https://raw.githubusercontent.com/Stanislas-Poisson/Stanislas-Poisson/main/assets/charts/projects/dotfiles/punch-card.svg" width="420" alt="Punch card of dotfiles" />
+  <img src="https://raw.githubusercontent.com/Stanislas-Poisson/Stanislas-Poisson/main/assets/charts/projects/dotfiles/releases.svg" width="420" alt="Releases of dotfiles" />
+</p>
+
+</details>
 
 ## License
 
