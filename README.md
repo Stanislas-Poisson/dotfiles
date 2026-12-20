@@ -1,4 +1,10 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Stanislas-Poisson/dotfiles/main/assets/banner.png" width="720" alt="dotfiles: the shell setup of Stanislas Poisson" />
+</p>
+
 # dotfiles
+
+**A thin Bash setup for Debian on WSL2: one file per topic, and secrets that never reach the shell.**
 
 [![CI][ci-badge]][ci]
 [![License][license-badge]][license]
@@ -8,9 +14,21 @@ The shell setup of Stanislas Poisson (Debian on WSL2): a thin `~/.bashrc` that l
 ## The principle
 
 - **No secret in this repository.** Tokens live outside, in `~/.config/tokens/`, one file each, readable by the owner only. A pre-commit hook and the CI refuse anything that looks like a secret.
-- **A token reaches only the process that needs it.** `claude`, `ghp` and `ghz` load the tokens in a sub-shell for one command. The terminal itself never holds them.
+- **A token reaches only the process that needs it.** `claude`, `ghp`, `ghz`, `gha` and `ghr` load the tokens in a sub-shell for one command. The terminal itself never holds them.
 - **One topic per file, loaded once.** The files can be sourced again safely: PATH entries are deduplicated and the prompt hook is added once.
 - **Expiry is tracked.** A list of names and dates warns when a secret expires soon.
+
+## Install
+
+```bash
+git clone git@github.com:Stanislas-Poisson/dotfiles.git ~/code/Stanislas-Poisson/dotfiles
+~/code/Stanislas-Poisson/dotfiles/install.sh
+exec bash
+```
+
+`install.sh` links `~/.bashrc`, `~/.bashrc.d` and `store-token`, `gsync` and `ovh-status` in `~/.local/bin` to the repository, creates `~/.config/tokens` (mode 700), enables the pre-commit hook, and creates `~/.config/tokens/expiry.list` from the example when it is missing. An existing file is moved to `<name>.bak-<date>`, never deleted. The script can be run again safely.
+
+Requires bash 5 and git. The commands below also use `claude`, `gh` and `ssh`.
 
 ## Layout
 
@@ -23,7 +41,7 @@ The shell setup of Stanislas Poisson (Debian on WSL2): a thin `~/.bashrc` that l
 | `bashrc.d/30-functions.sh` | `maj`, `mkcd`, `extract`, `psg`, `serve`, `vps-clear`, `myip`. |
 | `bashrc.d/40-wsl.sh` | WSL only: `explore`, `open`. |
 | `bashrc.d/50-tools.sh` | Bash completion. Node is the system package, there is no version manager. |
-| `bashrc.d/60-ai-tokens.sh` | `claude`, `ghp`, `ghz`: load tokens for one process only. |
+| `bashrc.d/60-ai-tokens.sh` | `claude`, `ghp`, `ghz`, `gha`, `ghr`: load tokens for one process only. |
 | `bashrc.d/70-token-expiry.sh` | `tokens` command and the warning shown when a secret expires soon. |
 | `bin/store-token` | Stores a secret in `~/.config/tokens/<NAME>.env` without showing it. |
 | `bin/ovh-status` | Lists the OVHcloud services with their expiry and renewal mode (read only, needs the OVH API token in `~/.config/tokens`). |
@@ -31,18 +49,6 @@ The shell setup of Stanislas Poisson (Debian on WSL2): a thin `~/.bashrc` that l
 | `tokens/expiry.list.example` | Format of the expiry list (names and dates only). |
 | `scripts/check-secrets.sh` | Secret scanner, run by the pre-commit hook and by the CI. |
 | `install.sh` | Links everything into `$HOME`. |
-
-## Install
-
-```bash
-git clone git@github.com:Stanislas-Poisson/dotfiles.git ~/code/Stanislas-Poisson/dotfiles
-~/code/Stanislas-Poisson/dotfiles/install.sh
-exec bash
-```
-
-`install.sh` links `~/.bashrc`, `~/.bashrc.d` and `~/.local/bin/store-token` to the repository, creates `~/.config/tokens` (mode 700), enables the pre-commit hook, and creates `~/.config/tokens/expiry.list` from the example when it is missing. An existing file is moved to `<name>.bak-<date>`, never deleted. The script can be run again safely.
-
-Requires bash 5 and git. The commands below also use `claude`, `gh` and `ssh`.
 
 ## Prompt
 
@@ -84,7 +90,7 @@ Shell options: `autocd` (type a directory to enter it), `cdspell` (fixes small `
 
 ## Secrets
 
-- Each secret is one file `~/.config/tokens/<NAME>.env` (mode 600, directory mode 700), created with `store-token`. Only `claude`, `ghp` and `ghz` load them, for the duration of the command.
+- Each secret is one file `~/.config/tokens/<NAME>.env` (mode 600, directory mode 700), created with `store-token`. Only `claude`, `ghp`, `ghz`, `gha` and `ghr` load them, for the duration of the command.
 - `~/.config/tokens/expiry.list` holds `NAME YYYY-MM-DD description` lines. At shell start, a single line is printed when something expires within 14 days. `tokens` shows the full list.
 - `scripts/check-secrets.sh` blocks a commit that contains a known token format, a private key header or a hard-coded password assignment. It only warns about public IPv4 addresses. Run it on the whole repository with `scripts/check-secrets.sh --all`.
 - Tokens are created with an expiry (90 days to 1 year): the list above reminds the date.
@@ -95,11 +101,11 @@ Node.js is the system package from NodeSource (current LTS), kept up to date by 
 
 ## Uninstall
 
-Remove the links (`~/.bashrc`, `~/.bashrc.d`, `~/.local/bin/store-token`) and move back the `*.bak-<date>` files that `install.sh` created. Nothing else is touched.
+Remove the links (`~/.bashrc`, `~/.bashrc.d`, and `store-token`, `gsync`, `ovh-status` in `~/.local/bin`) and move back the `*.bak-<date>` files that `install.sh` created. Nothing else is touched.
 
-## Contributing
+## Development
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Security reports: [SECURITY.md](SECURITY.md).
+ShellCheck and the secret scan run in the CI and must stay clean. The workflow and the commands are in [CONTRIBUTING.md](CONTRIBUTING.md). Security reports: [SECURITY.md](SECURITY.md).
 
 ## Statistics
 
@@ -107,17 +113,17 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Security reports: [SECURITY.md](SECURITY
 <summary>Show the statistics</summary>
 
 <p>
-  <img src="https://raw.githubusercontent.com/Stanislas-Poisson/Stanislas-Poisson/main/assets/projects/dotfiles.svg" width="420" alt="Statistics of dotfiles" />
-  <img src="https://raw.githubusercontent.com/Stanislas-Poisson/Stanislas-Poisson/main/assets/charts/projects/dotfiles/activity.svg" width="420" alt="Activity of dotfiles" />
-  <img src="https://raw.githubusercontent.com/Stanislas-Poisson/Stanislas-Poisson/main/assets/charts/projects/dotfiles/punch-card.svg" width="420" alt="Punch card of dotfiles" />
-  <img src="https://raw.githubusercontent.com/Stanislas-Poisson/Stanislas-Poisson/main/assets/charts/projects/dotfiles/releases.svg" width="420" alt="Releases of dotfiles" />
+  <img src="https://raw.githubusercontent.com/Stanislas-Poisson/Stanislas-Poisson/main/assets/projects/dotfiles.svg" width="416" alt="Statistics of dotfiles" />
+  <img src="https://raw.githubusercontent.com/Stanislas-Poisson/Stanislas-Poisson/main/assets/charts/projects/dotfiles/activity.svg" width="416" alt="Activity of dotfiles" />
+  <img src="https://raw.githubusercontent.com/Stanislas-Poisson/Stanislas-Poisson/main/assets/charts/projects/dotfiles/punch-card.svg" width="416" alt="Punch card of dotfiles" />
+  <img src="https://raw.githubusercontent.com/Stanislas-Poisson/Stanislas-Poisson/main/assets/charts/projects/dotfiles/releases.svg" width="416" alt="Releases of dotfiles" />
 </p>
 
 </details>
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+[MIT](LICENSE). Copyright (c) 2026 Stanislas Poisson.
 
 [ci]: https://github.com/Stanislas-Poisson/dotfiles/actions/workflows/ci.yml
 [ci-badge]: https://github.com/Stanislas-Poisson/dotfiles/actions/workflows/ci.yml/badge.svg
